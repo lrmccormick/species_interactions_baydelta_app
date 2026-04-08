@@ -1,0 +1,22 @@
+H_CARI_streams          California Aquatic Resources Inventory streams
+H_CARI_wetlands         California Aquatic Resources Inventory wetlands
+P_RKI                   P_RKI
+P_Stations              P_Stations
+P_X2                    P_X2
+R_DSIBM                 Subregions from the Delta Smelt Individual
+                        Based Model
+R_Delta                 Legal Delta Boundary
+R_EDSM_Regions          EDSM Regions
+R_EDSM_Strata           EDSM Strata
+R_EDSM_Subregions       EDSM Subregions
+R_EDSM_Subregions_Mahardja
+                        Bay-Delta regions
+R_EDSM_Subregions_Mahardja_FLOAT
+                        Bay-Delta regions
+R_Suisun                Suisun Marsh Boundary
+WW_Canals               Canals
+WW_DBW                  DBW waterways
+WW_Delta                Delta waterways
+WW_Watershed            Full watershed waterways
+deltamapr               deltamapr: A data package for spatial data
+                        relevant to the upper San Francisco Estuary

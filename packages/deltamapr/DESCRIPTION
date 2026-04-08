@@ -1,0 +1,39 @@
+Package: deltamapr
+Title: Spatial Data for the Bay-Delta
+Version: 1.0.1
+Authors@R: 
+    c(person(given = c("Samuel", "M"),
+           family = "Bashevkin",
+           role = c("aut", "cre"),
+           email = "sam.bashevkin@waterboards.ca.gov",
+           comment = c(ORCID = "0000-0001-7406-7089")),
+      person(given = "Arthur",
+           family = "Barros",
+           role = c("aut"),
+           email = "Arthur.Barros@Wildlife.ca.gov"),
+           person(given = c("Rosemary"),
+           family = "Hartman",
+           role = c("aut"),
+           email = "Rosemary.Hartman@water.ca.gov"))
+Description: Data package of useful spatial data for the Bay-Delta.
+License: CC BY 4.0
+Encoding: UTF-8
+LazyData: true
+LazyDataCompression: xz
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Imports:
+Depends: R (>= 2.10)
+Suggests: ggplot2, units, dplyr, sf
+Repository: https://sbashevkin.r-universe.dev
+RemoteUrl: https://github.com/InteragencyEcologicalProgram/deltamapr
+RemoteRef: HEAD
+RemoteSha: fe34697b3d1aaa2945bbfc647582a19e251abf67
+NeedsCompilation: no
+Packaged: 2025-07-17 03:52:55 UTC; root
+Author: Samuel M Bashevkin [aut, cre] (ORCID:
+    <https://orcid.org/0000-0001-7406-7089>),
+  Arthur Barros [aut],
+  Rosemary Hartman [aut]
+Maintainer: Samuel M Bashevkin <sam.bashevkin@waterboards.ca.gov>
+Built: R 4.3.3; ; 2025-08-08 17:33:41 UTC; windows
