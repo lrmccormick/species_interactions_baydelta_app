@@ -10,3 +10,4 @@ url: https://lrmccormick.shinyapps.io/spp_interactions/
 version: 1
 asMultiple: FALSE
 asStatic: FALSE
+ignoredFiles: Spp_int_DF_Aug25.txt
