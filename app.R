@@ -12,11 +12,12 @@ library(rnaturalearth)
 library(rnaturalearthdata)
 library(sf)
 library(viridisLite)
-#library(terra)
+library(terra)
 library(visNetwork)
 library(webshot2)
 library(htmltools)
 library(htmlwidgets)
+library(magick)
 
 # Notes from 11/3. Working on getting pdf download to look good. Trying to make 
 # the plot and the legend be justified in the same way. I think it's best to pivot to
@@ -202,7 +203,7 @@ ui <- fluidPage(
               #uiOutput("legendNodes"),
               br(),
               downloadButton("downloadNetworkPNG", "Download PNG"),
-              downloadButton("downloadNetworkHTML", "Download HTML"),
+              #downloadButton("downloadNetworkHTML", "Download HTML"),
               downloadButton("downloadNetworkPDF", "Download Network + Legend (PDF)"),
               #downloadButton("downloadPlot", "Download Network Plot"),
               p("Network plot shows interactions between different species as nodes (circles) in a given location(s). 
@@ -741,7 +742,7 @@ server <- function(input, output) {
     do.call(tagList, legend_items)
   })
   
-  # PNG download
+  # PNG download OLD DONT USE
   # output$downloadNetworkPNG <- downloadHandler(
   #   filename = function() {
   #     paste0("network_", gsub(" ", "_", input$species), ".png")
@@ -797,6 +798,67 @@ server <- function(input, output) {
   #   }
   # )
   
+  # causes error with saved PNG- no legend text
+  # output$downloadNetworkPNG <- downloadHandler(
+  #   filename = function() {
+  #     paste0("network_", gsub(" ", "_", input$species), ".png")
+  #   },
+  #   content = function(file) {
+  #     req(rv$nodes, rv$edges, input$species)
+  #     
+  #     tmp_html <- tempfile(fileext = ".html")
+  #     
+  #     # ✅ Access and validate color data
+  #     colorvalues <- isolate(colorvalues_rv())
+  #     req(nrow(colorvalues) > 0)
+  #     
+  #     # Build legend nodes/edges using colorvalues
+  #     legend_nodes <- data.frame(
+  #       id    = paste0("leg_node_", seq_len(nrow(colorvalues))),
+  #       label = colorvalues$Common,
+  #       shape = "dot",
+  #       size  = 14,
+  #       color = colorvalues$color,
+  #       font  = I(lapply(seq_len(nrow(colorvalues)), function(i) list(size = 14))),
+  #       physics = FALSE,
+  #       fixed = TRUE,
+  #       stringsAsFactors = FALSE
+  #     )
+  #     
+  #     legend_edges <- data.frame(
+  #       label = c("Exploitation", "Competition", "Amensalism", "Commensalism"),
+  #       color = "gray40",
+  #       dashes = I(list(FALSE, list(10,10), list(2,8), list(15,6,2,6))),
+  #       width = 2
+  #     )
+  #     
+  #     # Save current visNetwork + legend
+  #     net <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "700px") %>%
+  #       visNodes(font = list(size = 14, color = "black", vadjust = -37)) %>%
+  #       visEdges(smooth = TRUE) %>%
+  #       visOptions(highlightNearest = TRUE, nodesIdSelection = TRUE) %>%
+  #       visPhysics(stabilization = TRUE, solver = "barnesHut") %>%
+  #       visLegend(
+  #         useGroups = FALSE,
+  #         addNodes = legend_nodes,
+  #         addEdges = legend_edges,
+  #         width = 0.25,
+  #         position = "right"
+  #       ) %>%
+  #       visLayout(randomSeed = 123)
+  #     
+  #     htmlwidgets::saveWidget(net, tmp_html, selfcontained = TRUE)
+  #     
+  #     webshot2::webshot(
+  #       url = paste0("file:///", normalizePath(tmp_html)),
+  #       file = file,
+  #       vwidth = 1400,
+  #       vheight = 1000,
+  #       delay = 5 #fix for legend labels not showing up
+  #     )
+  #   }
+  # )
+  
   output$downloadNetworkPNG <- downloadHandler(
     filename = function() {
       paste0("network_", gsub(" ", "_", input$species), ".png")
@@ -804,112 +866,22 @@ server <- function(input, output) {
     content = function(file) {
       req(rv$nodes, rv$edges, input$species)
       
-      tmp_html <- tempfile(fileext = ".html")
-      
-      # ✅ Access and validate color data
+      # ---- Access and validate color data ----
       colorvalues <- isolate(colorvalues_rv())
       req(nrow(colorvalues) > 0)
       
-      # Build legend nodes/edges using colorvalues
-      legend_nodes <- data.frame(
-        id    = paste0("leg_node_", seq_len(nrow(colorvalues))),
-        label = colorvalues$Common,
-        shape = "dot",
-        size  = 14,
-        color = colorvalues$color,
-        font  = I(lapply(seq_len(nrow(colorvalues)), function(i) list(size = 14))),
-        physics = FALSE,
-        fixed = TRUE,
-        stringsAsFactors = FALSE
-      )
-      
-      legend_edges <- data.frame(
-        label = c("Exploitation", "Competition", "Amensalism", "Commensalism"),
-        color = "gray40",
-        dashes = I(list(FALSE, list(10,10), list(2,8), list(15,6,2,6))),
-        width = 2
-      )
-      
-      # Save current visNetwork + legend
-      net <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "700px") %>%
-        visNodes(font = list(size = 14, color = "black", vadjust = -37)) %>%
-        visEdges(smooth = TRUE) %>%
-        visOptions(highlightNearest = TRUE, nodesIdSelection = TRUE) %>%
-        visPhysics(stabilization = TRUE, solver = "barnesHut") %>%
-        visLegend(
-          useGroups = FALSE,
-          addNodes = legend_nodes,
-          addEdges = legend_edges,
-          width = 0.25,
-          position = "right"
-        ) %>%
-        visLayout(randomSeed = 123)
-      
-      htmlwidgets::saveWidget(net, tmp_html, selfcontained = TRUE)
-      
-      webshot2::webshot(
-        url = paste0("file:///", normalizePath(tmp_html)),
-        file = file,
-        vwidth = 1400,
-        vheight = 1000
-      )
-    }
-  )
-  
-  
-  
-  
-  # # HTML
-  # output$downloadNetworkHTML <- downloadHandler(
-  #   filename = function() {
-  #     paste0("network_", gsub(" ", "_", input$species), ".html")
-  #   },
-  #   content = function(file) {
-  #     req(rv$nodes, rv$edges)
-  #     
-  #     net <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "700px") %>%
-  #       visEdges(smooth = TRUE) %>%
-  #       visOptions(highlightNearest = TRUE, nodesIdSelection = TRUE) %>%
-  #       visPhysics(stabilization = TRUE)
-  #     
-  #     htmlwidgets::saveWidget(net, file, selfcontained = TRUE)
-  #   }
-  # )
-  
-  
-  output$downloadNetworkPDF <- downloadHandler(
-    filename = function() {
-      paste0("network_", gsub(" ", "_", input$species), ".pdf")
-    },
-    content = function(file) {
-      req(rv$nodes, rv$edges, input$species)
-      
-      # ---- 1️⃣ Rebuild color mapping from reactive nodes ----
-      colorvalues <- data.frame(
-        Common = rv$nodes$label,
-        color  = vapply(rv$nodes$color, function(c) {
-          if (is.list(c)) c$background else c
-        }, character(1))
-      )
-      
-      # ---- 2️⃣ Create the network plot ----
-      # network_plot <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "900px") %>%
-      #   visEdges(smooth = TRUE) %>%
-      #   visOptions(highlightNearest = TRUE, nodesIdSelection = TRUE) %>%
-      #   visPhysics(stabilization = TRUE) %>%
-      #   visExport(type = "png", name = "network_plot")
-      network_plot <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "900px") %>%
+      # ---- Create the network plot (no visLegend — plain network only) ----
+      network_plot <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "700px") %>%
         visNodes(font = list(size = 14, color = "black", vadjust = -37)) %>%
         visEdges(smooth = TRUE) %>%
         visOptions(
           highlightNearest = TRUE,
-          nodesIdSelection = FALSE   # <- TURN OFF the dropdown for the export widget
+          nodesIdSelection = FALSE
         ) %>%
         visPhysics(stabilization = TRUE, solver = "barnesHut") %>%
         visLayout(randomSeed = 123)
       
-      
-      # ---- 3️⃣ Legend for species categories ----
+      # ---- Legend for species categories (manual HTML/SVG, same as PDF) ----
       legend_nodes_html <- tags$div(
         lapply(seq_len(nrow(colorvalues)), function(i) {
           tags$div(
@@ -918,15 +890,14 @@ server <- function(input, output) {
                      tags$circle(cx = 7, cy = 7, r = 5,
                                  fill = colorvalues$color[i],
                                  stroke = "black",
-                                 "stroke-width" = 0.4)),#,
-                                 #"fill-opacity" = 0.6)),
+                                 "stroke-width" = 0.4)),
             tags$span(style = "margin-left: 5px; font-size: 10pt;",
                       colorvalues$Common[i])
           )
         })
       )
       
-      # ---- 4️⃣ Legend for interaction types ----
+      # ---- Legend for interaction types (manual HTML/SVG, same as PDF) ----
       line_types <- list(
         "Exploitation" = "solid",
         "Competition"  = "10,10",
@@ -950,7 +921,7 @@ server <- function(input, output) {
         })
       )
       
-      # ---- 5️⃣ Combine plot + legend into landscape layout ----
+      # ---- Combine plot + legend into layout ----
       combined_html <- tempfile(fileext = ".html")
       
       htmltools::save_html(
@@ -985,6 +956,168 @@ server <- function(input, output) {
         align-self: flex-start;
       }
       h3, h5 { margin: 4px 0; font-weight: 600; }
+      select, .vis-controls, .vis-btn, .vis-export { display: none !important; }
+      iframe, .html-widget { vertical-align: top !important; align-self: flex-start !important; }
+    ")),
+          tags$div(class = "container-table",
+                   tags$div(class = "left-panel",
+                            tags$div(style = "width: 900px;", class = "network-wrapper", network_plot)
+                   ),
+                   tags$div(class = "right-panel",
+                            tags$h3("Legend"),
+                            tags$h5("Species Categories"),
+                            legend_nodes_html,
+                            tags$hr(),
+                            tags$h5("Interaction Types"),
+                            legend_edges_html
+                   )
+          )
+        ),
+        file = combined_html
+      )
+      
+      # ---- Capture as PNG ----
+      webshot2::webshot(
+        url = paste0("file:///", normalizePath(combined_html)),
+        file = file,
+        vwidth = 1200,
+        vheight = 1000,
+        zoom = 1.05
+      )
+    }
+  )
+  
+  
+  
+  
+  # # HTML - optional add, doesn't add much to the app
+  # output$downloadNetworkHTML <- downloadHandler(
+  #   filename = function() {
+  #     paste0("network_", gsub(" ", "_", input$species), ".html")
+  #   },
+  #   content = function(file) {
+  #     req(rv$nodes, rv$edges)
+  # 
+  #     net <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "700px") %>%
+  #       visEdges(smooth = TRUE) %>%
+  #       visOptions(highlightNearest = TRUE, nodesIdSelection = TRUE) %>%
+  #       visPhysics(stabilization = TRUE)
+  # 
+  #     htmlwidgets::saveWidget(net, file, selfcontained = TRUE)
+  #   }
+  # )
+  
+  
+  output$downloadNetworkPDF <- downloadHandler(
+    filename = function() {
+      paste0("network_", gsub(" ", "_", input$species), ".pdf")
+    },
+    content = function(file) {
+      req(rv$nodes, rv$edges, input$species)
+      
+      # ---- Rebuild color mapping from reactive nodes ----
+      colorvalues <- data.frame(
+        Common = rv$nodes$label,
+        color  = vapply(rv$nodes$color, function(c) {
+          if (is.list(c)) c$background else c
+        }, character(1))
+      )
+      
+      # ---- Create the network plot ----
+      # network_plot <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "900px") %>%
+      #   visEdges(smooth = TRUE) %>%
+      #   visOptions(highlightNearest = TRUE, nodesIdSelection = TRUE) %>%
+      #   visPhysics(stabilization = TRUE) %>%
+      #   visExport(type = "png", name = "network_plot")
+      network_plot <- visNetwork(rv$nodes, rv$edges, width = "100%", height = "900px") %>%
+        visNodes(font = list(size = 14, color = "black", vadjust = -37)) %>%
+        visEdges(smooth = TRUE) %>%
+        visOptions(
+          highlightNearest = TRUE,
+          nodesIdSelection = FALSE   # <- TURN OFF the dropdown for the export widget
+        ) %>%
+        visPhysics(stabilization = TRUE, solver = "barnesHut") %>%
+        visLayout(randomSeed = 123)
+      
+      
+      # ---- Legend for species categories ----
+      legend_nodes_html <- tags$div(
+        lapply(seq_len(nrow(colorvalues)), function(i) {
+          tags$div(
+            style = "display: flex; align-items: center; margin-bottom: 4px;",
+            tags$svg(width = 14, height = 14, style = "flex-shrink: 0",
+                     tags$circle(cx = 7, cy = 7, r = 5,
+                                 fill = colorvalues$color[i],
+                                 stroke = "black",
+                                 "stroke-width" = 0.4)),#,
+                                 #"fill-opacity" = 0.6)),
+            tags$span(style = "margin-left: 8px; font-size: 10pt;",
+                      colorvalues$Common[i])
+          )
+        })
+      )
+      
+      # ---- Legend for interaction types ----
+      line_types <- list(
+        "Exploitation" = "solid",
+        "Competition"  = "10,10",
+        "Amensalism"   = "2,8",
+        "Commensalism" = "15,6,2,6"
+      )
+      
+      legend_edges_html <- tags$div(
+        lapply(names(line_types), function(name) {
+          tags$div(
+            style = "display: flex; align-items: center; margin-bottom: 4px;",
+            tags$svg(width = 34, height = 10,
+                     tags$line(
+                       x1 = 0, y1 = 5, x2 = 30, y2 = 5,
+                       stroke = "black",
+                       "stroke-width" = 2,
+                       "stroke-dasharray" = line_types[[name]]
+                     )),
+            tags$span(style = "margin-left: 5px; font-size: 10pt;", name)
+          )
+        })
+      )
+      
+      # ----  Combine plot + legend into landscape layout ----
+      combined_html <- tempfile(fileext = ".html")
+      
+      htmltools::save_html(
+        htmltools::tagList(
+          tags$style(HTML("
+      body { font-family: sans-serif; margin: 0; }
+      .container-table {
+        display: flex;
+        flex-direction: row;
+        width: 2600px;
+        align-items: flex-start;
+        justify-content: flex-start;
+      }
+      .left-panel {
+        flex: 0 0 900px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+      }
+      .network-wrapper {
+        display: inline-flex;
+        align-items: flex-start;
+        justify-content: center;
+        width: 100%;
+      }
+      .right-panel {
+        flex: 0 0 250px;
+        padding: 10px;
+        background: #fafafa;
+        align-self: flex-start;
+        overflow: visible;
+        box-sizing: border-box;
+      }
+      h3, h5 { margin: 4px 0; font-weight: 600; }
       /* ensure any select/control elements are hidden in the export HTML just in case */
       select, .vis-controls, .vis-btn, .vis-export { display: none !important; }
       /* enforce top alignment for iframe/htmlwidget produced by visNetwork */
@@ -1007,25 +1140,74 @@ server <- function(input, output) {
         file = combined_html
       )
       
-      
-      # ---- 6️⃣ Capture as wide landscape PDF ----
+      message("Combined HTML saved at: ", combined_html)
+     
+       # ---- Capture as wide landscape PNG first ----
+      tmp_png <- tempfile(fileext = ".png")
       webshot2::webshot(
         url = paste0("file:///", normalizePath(combined_html)),
-        file = file,
-        vwidth = 2600,
+        file = tmp_png,
+        vwidth = 1600,
         vheight = 1400,
         zoom = 1.05
       )
+      
+      # ---- Wait for the PNG to actually finish writing before reading it ----
+      wait_time <- 0
+      while (!file.exists(tmp_png) && wait_time < 10) {
+        Sys.sleep(0.5)
+        wait_time <- wait_time + 0.5
+      }
+      
+      if (!file.exists(tmp_png)) {
+        stop("PNG file was not created by webshot2 within expected time (", tmp_png, ")")
+      }
+      
+      # Extra guard: make sure file isn't a zero-byte placeholder (still being written)
+      size_wait <- 0
+      last_size <- -1
+      repeat {
+        current_size <- file.info(tmp_png)$size
+        if (!is.na(current_size) && current_size > 0 && current_size == last_size) {
+          break  # size stable across two checks = fully written
+        }
+        last_size <- current_size
+        Sys.sleep(0.3)
+        size_wait <- size_wait + 0.3
+        if (size_wait > 10) break
+      }
+      
+      message("PNG exists: ", file.exists(tmp_png), " | size: ", file.info(tmp_png)$size)
+      
+      # ---- Convert PNG to landscape PDF using magick ----
+      img <- magick::image_read(tmp_png)
+      magick::image_write(img, path = file, format = "pdf")
     }
   )
   
   
+  #     # ----Capture as wide landscape PDF ----
+  #     tmp_png <- tempfile(fileext = ".png")
+  #     webshot2::webshot(
+  #       url = paste0("file:///", normalizePath(combined_html)),
+  #       file = tmp_png,
+  #       vwidth = 1600,
+  #       vheight = 1400,
+  #       zoom = 1.05
+  #     )
+  #     # Convert PNG to landscape PDF using magick
+  #     img <- magick::image_read(tmp_png)
+  #     magick::image_write(img, path = file, format = "pdf")
+  #   }
+  # )
   
   
   
   
   
   
+  
+  # very old
   # # ---- PNG download ----
   # output$downloadNetworkPNG <- downloadHandler(
   #   filename = function() {
