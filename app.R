@@ -1,4 +1,4 @@
-#Species interactions Shiny app version 1
+#Species interactions Shiny app version 2.0.1
 
 library(shiny)
 library(dplyr)
@@ -18,6 +18,7 @@ library(webshot2)
 library(htmltools)
 library(htmlwidgets)
 library(magick)
+library(here)
 
 # Notes from 11/3. Working on getting pdf download to look good. Trying to make 
 # the plot and the legend be justified in the same way. I think it's best to pivot to
@@ -154,19 +155,54 @@ region_colors <- c(All= "#440154FF", Pacific= NA,
 ui <- fluidPage(
 
     # Application title
-    titlePanel("San Francisco Bay-Delta Estuary Species Interactions Data Explore"),
-    p("This app displays species interactions from a structured literature review of 
-      interactions from the San Francisco Bay and Sacramento-San Joaquin Delta Estuary."),
-    p("1. Select a species from the dropdown menu to view the associated interactions. The number of 
-    interactions for each species is shown (# int.). In general, singular common names 
-    represent a particular species and plural represents a grouping of species. (For example, 
-      'Calanoid copepod' may represent", em("Paracalanus quasimodo"), "while 'Calanoid copepods' represents multiple species)."),
-    p("2. Next, select the location(s) you are interested in. The network plot and reference list will populate after a location is selected.
-      The plot and reference list will update as you select different locations. Select all locations to include all interactions. If species 
-      names overlap, drag nodes to other locations to find an arrangement where all text is visible."),
-    p("Please reach out to lmccormick AT usbr DOT gov with any questions or requests to use these data."),
-
-   
+  titlePanel(
+    title = div(
+      # Row: logos on left, title block on right
+      div(
+        style = "display: flex; flex-direction: row; align-items: center;",
+        
+        # Logo column
+        div(
+          style = "display: flex; flex-direction: column; align-items: center; margin-right: 30px;",
+          a(img(src = "casg-logo-b-on-w_500.png", height = 50, style = "margin-bottom: 10px;"),
+            href = "https://caseagrant.ucsd.edu/"),
+          a(img(src = "dsc-logo.png", height = 50, style = "margin-bottom: 5px;"),
+            href = "https://deltacouncil.ca.gov/delta-isb/"),
+          a(img(src = "BofR-horiz.png", height = 50, style = "margin-bottom: 0px;"),
+            href = "http://www.usbr.gov")
+        ),
+        
+        # Title + contact block
+        div(
+          style = "flex-grow: 1;",
+          h2("San Francisco Bay-Delta Estuary Species Interactions", style = "font-family:Segoe UI Semibold; font-size: 34px"),
+          h4("Version 2.0.1", style = "font-size: 14px; font-style: italic"),
+          tags$hr(style = "border-top: 1px solid #0a7e8c; margin-top: 10px; margin-bottom: 10px; opacity: 0.7"),
+          h5("Code associated with the structured literature analysis (project in development): ",
+             a("https://github.com/lrmccormick/species_interactions_main", href = "https://github.com/lrmccormick/species_interactions_main")),
+          h5("This work was funded by California Sea Grant, the Delta Stewardship Council, and Reclamation."),
+          h5("For questions, or to use these data or figures, please contact: Lillian McCormick | lmccormick@usbr.gov")
+        )
+      ),
+      
+      # Full-width instructions section (outside the row)
+      tags$hr(style = "border-top: 1px solid #0a7e8c; margin-top: 10px; margin-bottom: 10px; opacity: 0.7"),
+      h4("Instructions:"),
+      h5("This app displays species interactions from a structured literature review of 
+         interactions from the San Francisco Bay and Sacramento-San Joaquin Delta Estuary."),
+      h5("1. Select a species from the dropdown menu to view the associated interactions. The number of 
+      interactions for each species is shown (# int.). In general, singular common names 
+      represent a particular species and plural represents a grouping of species. (For example, 
+         'Calanoid copepod' may represent", em("Paracalanus quasimodo"), "while 'Calanoid copepods' represents multiple species)."),
+      h5("2. Next, select the location(s) you are interested in. The network plot and reference list will populate after a location is selected and
+      will update as you select different locations. Select all locations to include all interactions. If species 
+         names overlap, drag nodes to other locations to find an arrangement where all text is visible.")
+    ),
+    windowTitle = "Bay-Delta Species Interactions"
+  ),
+  
+  tags$hr(style = "border-top: 3px solid #0a7e8c; margin-top: 10px; margin-bottom: 20px; opacity: 0.9"),
+  
     # Sidebar  
     sidebarLayout(
         sidebarPanel(

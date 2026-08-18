@@ -5,9 +5,6 @@ account: lrm-squidlet
 server: shinyapps.io
 hostUrl: https://api.shinyapps.io/v1
 appId: 15175998
-bundleId: 12353274
+bundleId: 12424981
 url: https://lrmccormick.shinyapps.io/spp_interactions/
 version: 1
-asMultiple: FALSE
-asStatic: FALSE
-ignoredFiles: Spp_int_DF_Aug25.txt
