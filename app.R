@@ -176,7 +176,7 @@ ui <- fluidPage(
         div(
           style = "flex-grow: 1;",
           h2("San Francisco Bay-Delta Estuary Species Interactions", style = "font-family:Segoe UI Semibold; font-size: 34px"),
-          h4("Version 2.0.1", style = "font-size: 14px; font-style: italic"),
+          h4("Version 2.0.2", style = "font-size: 14px; font-style: italic"),
           tags$hr(style = "border-top: 1px solid #0a7e8c; margin-top: 10px; margin-bottom: 10px; opacity: 0.7"),
           h5("Code associated with the structured literature analysis (project in development): ",
              a("https://github.com/lrmccormick/species_interactions_main", href = "https://github.com/lrmccormick/species_interactions_main")),
@@ -195,8 +195,10 @@ ui <- fluidPage(
       represent a particular species and plural represents a grouping of species. (For example, 
          'Calanoid copepod' may represent", em("Paracalanus quasimodo"), "while 'Calanoid copepods' represents multiple species)."),
       h5("2. Next, select the location(s) you are interested in. The network plot and reference list will populate after a location is selected and
-      will update as you select different locations. Select all locations to include all interactions. If species 
-         names overlap, drag nodes to other locations to find an arrangement where all text is visible.")
+      will update as you select different locations. Select all locations to include all interactions."),
+      h5("3. If species names overlap in the figure, drag nodes to other locations to find an arrangement where all text is visible. 
+         Hover over the node of individual species to show the associated reference numbers, 
+         which match the pub.id column in the reference table. ")
     ),
     windowTitle = "Bay-Delta Species Interactions"
   ),
