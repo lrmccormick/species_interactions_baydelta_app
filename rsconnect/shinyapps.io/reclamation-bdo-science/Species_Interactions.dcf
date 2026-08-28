@@ -1,0 +1,13 @@
+name: Species_Interactions
+title: Species_Interactions
+username: reclamation-bdo-science
+account: reclamation-bdo-science
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 17780549
+bundleId: 12477842
+url: https://reclamation-bdo-science.shinyapps.io/Species_Interactions/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: Spp_int_DF_Aug25.txt
